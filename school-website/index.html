@@ -56,4 +56,29 @@ document.getElementById('langToggle').addEventListener('click',function(){
  document.querySelector('#contact .head h2').textContent=t.contactTitle;
 });
 function studentAccess(){document.getElementById('studentResult').textContent='Student login এখনও চালু হয়নি। বিদ্যালয়ের অনুমোদিত ছাত্রতালিকা ও নিরাপদ লগইন ব্যবস্থা যুক্ত হলে বোর্ড পরীক্ষার্থীরা প্রবেশ করতে পারবে।';}</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+ const client=window.supabase.createClient('https://jcxpvdlfjrqrehioslqu.supabase.co','sb_publishable_sdBylXsc5MoOJrUWXcYgxQ_XRsDcVFa');
+ const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ client.from('notices').select('*').eq('is_published',true).order('notice_date',{ascending:false}).then(({data,error})=>{
+  if(error||!data||!data.length)return;
+  const box=document.querySelector('#notices .notice');
+  if(!box)return;
+  box.innerHTML='<h3>📢 সাম্প্রতিক বিজ্ঞপ্তি</h3>'+data.map(n=>{const d=new Date(n.notice_date+'T00:00:00');return '<div class="notice-item"><div class="date"><b>'+d.getDate()+'</b>'+d.toLocaleString('bn-BD',{month:'short'})+'</div><div><b>'+safe(n.title)+'</b><div class="small">'+safe(n.body)+'</div>'+(n.attachment_url?'<a href="'+safe(n.attachment_url)+'" target="_blank" rel="noopener">সংযুক্তি দেখুন ↗</a>':'')+'</div></div>'}).join('');
+ });
+ client.from('teachers').select('*').eq('is_published',true).order('sort_order').then(({data,error})=>{
+  if(error||!data||!data.length)return;
+  const section=document.querySelector('#faculty .grid');if(!section)return;
+  section.innerHTML=data.map(t=>'<article class="card">'+(t.photo_url?'<img src="'+safe(t.photo_url)+'" alt="'+safe(t.name)+'" loading="lazy" style="width:100%;height:220px;object-fit:cover;border-radius:12px">':'<div class="ico">👩‍🏫</div>')+'<h3>'+safe(t.name)+'</h3><p>'+safe(t.designation)+' · '+safe(t.subject)+'</p><p>'+safe(t.bio)+'</p></article>').join('');
+ });
+ client.from('gallery').select('*').eq('is_published',true).order('sort_order').then(({data,error})=>{
+  if(error||!data||!data.length)return;
+  const section=document.querySelector('#gallery .grid');if(!section)return;
+  section.innerHTML=data.map(g=>'<article class="card" style="padding:12px"><img src="'+safe(g.image_url)+'" alt="'+safe(g.title)+'" loading="lazy" style="width:100%;height:190px;object-fit:cover;border-radius:12px"><h3>'+safe(g.title)+'</h3><p>'+safe(g.caption)+'</p></article>').join('');
+ });
+})();
+</script>
+
 </body></html>
